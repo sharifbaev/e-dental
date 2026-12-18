@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { AfterViewInit, Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -77,7 +77,8 @@ function isoWeekday(date: Date): number {
 @Component({
   selector: 'app-schedule-calendar',
   imports: [MatIconModule, TranslocoPipe, NgTemplateOutlet],
-  templateUrl: './calendar.html'
+  templateUrl: './calendar.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScheduleCalendar extends Schedule implements AfterViewInit {
   private readonly calendarSchedule = inject(ScheduleService);

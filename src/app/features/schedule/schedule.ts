@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -53,7 +53,8 @@ function getInitials(name: string): string {
 @Component({
   selector: 'app-schedule',
   imports: [MatIconModule, TranslocoPipe, NgTemplateOutlet],
-  templateUrl: './schedule.html'
+  templateUrl: './schedule.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Schedule {
   private readonly scheduleService = inject(ScheduleService);
@@ -335,11 +336,16 @@ export class Schedule {
 
   // ---- Список приёмов ----
 
+  // Формат даты — пересоздаётся только при смене языка
+  private readonly dateFormat = computed(() =>
+    new Intl.DateTimeFormat(this.locale(), { weekday: 'short', day: 'numeric', month: 'short' })
+  );
+
   // Приёмы с учётом всех фильтров: статус, цвета, инициалы врача и дата — всё считаем заранее
   protected readonly items = computed(() => {
     const statuses = this.selectedStatuses();
     const showDate = this.isRange() && !this.rangeDay() && this.rangeStart() !== this.rangeEnd();
-    const dateFormat = new Intl.DateTimeFormat(this.locale(), { weekday: 'short', day: 'numeric', month: 'short' });
+    const dateFormat = this.dateFormat();
     const now = this.now();
 
     return this.periodAppointments()

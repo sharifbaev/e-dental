@@ -261,7 +261,14 @@
         <label class="flex flex-col gap-1 min-w-0" [class.max-sm:col-span-3]="isDoctor">
           <span class="text-xs font-medium text-soft">{{ 'appointmentForm.dateTime.time' | transloco }} <span class="text-red-500">*</span></span>
           <div class="flex gap-1.5">
-            <input type="time" step="300" class="w-full min-w-0 h-10 sm:h-11 px-3 rounded-xl bg-field border text-sm text-content outline-none focus:border-brand-300 focus:bg-surface" [class.border-transparent]="!isInvalid(form.controls.time)" [class.border-red-300]="isInvalid(form.controls.time)" [formControl]="form.controls.time">
+            <div class="relative">
+              <select class="w-full h-10 sm:h-11 px-3 pr-9 appearance-none rounded-xl bg-field border text-sm text-content outline-none cursor-pointer focus:border-brand-300 focus:bg-surface" [class.border-transparent]="!isInvalid(form.controls.time)" [class.border-red-300]="isInvalid(form.controls.time)" [formControl]="form.controls.time">
+                @for (t of timeOptions; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+              <mat-icon fontSet="material-symbols-outlined" class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-subtle" style="font-size: 20px; width: 20px; height: 20px;">expand_more</mat-icon>
+            </div>
             <!-- Кнопка «Свободное время» — открывает модалку со свободными интервалами -->
             <button type="button" class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl border flex items-center justify-center transition-colors" [class.bg-brand-700]="slotsOpen()" [class.border-brand-700]="slotsOpen()" [class.text-white]="slotsOpen()" [class.bg-page]="!slotsOpen()" [class.border-transparent]="!slotsOpen()" [class.text-brand-700]="!slotsOpen()" [title]="'appointmentForm.dateTime.freeSlots' | transloco" [attr.aria-label]="'appointmentForm.dateTime.freeSlots' | transloco" [attr.aria-expanded]="slotsOpen()" (click)="slotsOpen.set(!slotsOpen())">
               <mat-icon fontSet="material-symbols-outlined" style="font-size: 20px; width: 20px; height: 20px;">event_available</mat-icon>

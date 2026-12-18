@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, FormControl, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -49,6 +49,18 @@ function toMinutes(time: string): number {
   const [hours, minutes] = time.split(':').map(Number);
   return hours * 60 + minutes;
 }
+
+// Варианты времени с шагом 5 минут: 00:00, 00:05, ..., 23:55
+function generateTimeOptions(): string[] {
+  const options: string[] = [];
+  for (let h = 0; h < 24; h++) {
+    for (let m = 0; m < 60; m += 5) {
+      options.push(String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'));
+    }
+  }
+  return options;
+}
+export const TIME_OPTIONS = generateTimeOptions();
 
 // Настройки модалки записи: на ПК окно 640px, на мобилке — на весь экран (см. styles.scss)
 export const APPOINTMENT_FORM_DIALOG_CONFIG: MatDialogConfig = {
@@ -106,7 +118,8 @@ function formatDate(value: string): string {
   imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatIconModule, TranslocoPipe],
   templateUrl: './appointment-form-dialog.html',
   // Компонент на всю высоту окна: шапка сверху, форма прокручивается, кнопка внизу
-  host: { class: 'flex flex-col h-full' }
+  host: { class: 'flex flex-col h-full' },
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppointmentFormDialog {
   private readonly fb = inject(FormBuilder);
@@ -120,6 +133,9 @@ export class AppointmentFormDialog {
 
   // Идёт сохранение (кнопка не нажимается повторно)
   protected readonly saving = signal(false);
+
+  // Варианты времени с шагом 5 минут для <select>
+  protected readonly timeOptions = TIME_OPTIONS;
 
   // Врач записывает только к себе — выбор врача в форме скрыт
   protected readonly isDoctor = this.auth.user()?.role === 'doctor';
