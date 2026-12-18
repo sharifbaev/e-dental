@@ -134,8 +134,12 @@ export class AppointmentFormDialog {
   // Идёт сохранение (кнопка не нажимается повторно)
   protected readonly saving = signal(false);
 
-  // Варианты времени с шагом 5 минут для <select>
-  protected readonly timeOptions = TIME_OPTIONS;
+  // Варианты времени с шагом 5 минут для <select>. Если у записи время не кратно 5 минутам
+  // (старая запись или свободный слот с сервера) — добавляем его в список, чтобы оно отображалось
+  protected readonly timeOptions = computed(() => {
+    const current = this.timeValue();
+    return current && !TIME_OPTIONS.includes(current) ? [...TIME_OPTIONS, current].sort() : TIME_OPTIONS;
+  });
 
   // Врач записывает только к себе — выбор врача в форме скрыт
   protected readonly isDoctor = this.auth.user()?.role === 'doctor';

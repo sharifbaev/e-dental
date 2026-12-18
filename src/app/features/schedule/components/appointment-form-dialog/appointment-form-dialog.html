@@ -263,7 +263,7 @@
           <div class="flex gap-1.5">
             <div class="relative">
               <select class="w-full h-10 sm:h-11 px-3 pr-9 appearance-none rounded-xl bg-field border text-sm text-content outline-none cursor-pointer focus:border-brand-300 focus:bg-surface" [class.border-transparent]="!isInvalid(form.controls.time)" [class.border-red-300]="isInvalid(form.controls.time)" [formControl]="form.controls.time">
-                @for (t of timeOptions; track t) {
+                @for (t of timeOptions(); track t) {
                   <option [value]="t">{{ t }}</option>
                 }
               </select>
